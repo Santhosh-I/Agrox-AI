@@ -78,14 +78,19 @@ def predict():
 
     try:
         model, labels = get_classifier()
+    except Exception:
+        app.logger.exception("Model could not load")
+        return jsonify(error="The model could not load. Run the app with the project .venv and install requirements.txt, then restart the server."), 503
+
+    try:
         pixels = np.asarray(image, dtype=np.float32)
         batch = preprocess_input(np.expand_dims(pixels, axis=0))
         scores = np.asarray(model.predict(batch, verbose=0)[0], dtype=np.float64)
         if scores.shape != (len(labels),) or not np.all(np.isfinite(scores)):
             raise ValueError("Unexpected model output")
     except Exception:
-        app.logger.exception("Prediction failed")
-        return jsonify(error="Analysis is temporarily unavailable. Please try again later."), 503
+        app.logger.exception("Model inference failed")
+        return jsonify(error="The model could not analyze this image. Check the server log for details."), 503
 
     top_indices = np.argsort(scores)[::-1][:3]
     results = []
