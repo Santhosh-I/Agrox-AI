@@ -1,6 +1,6 @@
 # Agrox AI
 
-A responsive Flask app for checking possible plant leaf diseases from a photo. It uses the bundled Keras model in `model/plant_disease_model.h5` and its class mapping in `model/class_indices.txt`.
+A responsive Flask app for checking possible plant leaf diseases from a photo. It uses the PyTorch MobileNetV2 checkpoint in `model/plant_disease_model.pth`, class labels in `model/class_names.json`, and preprocessing settings in `model/model_config.json`.
 
 ## Features
 
@@ -12,11 +12,11 @@ A responsive Flask app for checking possible plant leaf diseases from a photo. I
 
 ## Supported crops
 
-The model has 27 classes covering apple, corn, grape, bell pepper, potato, and tomato, including healthy leaves and several disease categories. It cannot reliably diagnose other crops or conditions outside those classes.
+The model has 38 classes across 14 crops: apple, blueberry, cherry, corn, grape, orange, peach, bell pepper, potato, raspberry, soybean, squash, strawberry, and tomato. Some crops only have a healthy or one disease class; the app cannot reliably diagnose conditions outside the trained classes.
 
 ## Run locally
 
-Use a supported Python version for your TensorFlow installation (Python 3.10–3.12 is a practical starting range).
+Use Python 3.10 or newer with a PyTorch/torchvision version available for your platform. Python 3.10 was used to verify this project.
 
 ```powershell
 python -m venv .venv
@@ -27,23 +27,23 @@ python app.py
 
 Open <http://127.0.0.1:5000> in your browser. On macOS/Linux, activate with `source .venv/bin/activate` instead.
 
-The first prediction loads the model into memory, so it may take longer than subsequent scans. A CPU is sufficient, though TensorFlow installation and inference can take some time.
+The first prediction loads the model into memory, so it may take longer than subsequent scans. A CPU is sufficient; the app loads the checkpoint on the CPU.
 
 **Important:** Start the server from the activated `.venv`. If an older server is already running on port 5000, stop it first (Ctrl+C). Activating a virtual environment does not change a server that is already running.
 
-If you see **"The model could not load"**, check the server traceback and confirm the interpreter and TensorFlow version:
+If you see **"The model could not load"**, check the server traceback and confirm the interpreter and PyTorch versions:
 
 ```powershell
-python -c "import sys, tensorflow as tf; print(sys.executable, tf.__version__)"
+python -c "import sys, torch, torchvision; print(sys.executable, torch.__version__, torchvision.__version__)"
 ```
 
-The bundled model uses newer Keras serialization (`InputLayer.batch_shape`). TensorFlow **2.13** cannot load it and raises `TypeError: Unrecognized keyword arguments: ['batch_shape']`. Install the versions in `requirements.txt` in `.venv` and restart the Flask process. The `.gitignore` intentionally excludes `.venv/`; it does not affect model loading.
+Install the versions in `requirements.txt` in `.venv` and restart the Flask process. The `.gitignore` intentionally excludes `.venv/`; it does not affect model loading. The older `.h5` model and `class_indices.txt` remain in `model/` for reference but are not used by this app.
 
 ## How prediction works
 
-The app validates the uploaded image, corrects EXIF orientation, converts it to RGB, pads it to the model's **224 × 224** input, and applies MobileNetV2 `preprocess_input` (pixel range **-1 to 1**). It then maps the model's 27 softmax outputs to `class_indices.txt` and returns the top three scores.
+The app validates the uploaded image, corrects EXIF orientation, converts it to RGB, resizes it directly to **224 × 224**, converts pixels to a `[0, 1]` tensor, and normalizes with the mean `[0.485, 0.456, 0.406]` and standard deviation `[0.229, 0.224, 0.225]` from `model_config.json`. It runs the MobileNetV2 model in inference mode, applies softmax to the 38 logits, and returns the top three scores using the order in `class_names.json`.
 
-**Preprocessing assumption:** The model architecture shows a MobileNetV2-style backbone, but the original training script is not included. Its exact training-time preprocessing cannot be verified from the saved model alone. If predictions look consistently wrong, confirm the original training pipeline and adjust preprocessing in `app.py` accordingly.
+The resize and normalization follow the supplied model configuration. Bilinear interpolation is used for resizing; the export does not specify an interpolation method.
 
 ## API
 
@@ -63,7 +63,7 @@ Invalid images return a JSON `error` message with HTTP 400 or 413. Model failure
 
 ```text
 app.py                  Flask app and inference
-model/                  Bundled model and class mapping
+model/                  PyTorch weights, class names, and preprocessing config
 templates/index.html    Web page
 static/css/style.css    Responsive styling
 static/js/app.js        Upload, preview, and result UI
