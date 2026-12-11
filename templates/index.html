@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f0">
+  <meta name="description" content="Agrox AI helps you identify possible plant leaf diseases from a photo.">
+  <title>Agrox AI — Plant health, made clearer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body>
+  <div class="site-shell">
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="Agrox AI home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M25.8 5.5C14 5.2 6.2 9.8 6.2 18.6c0 5 3.2 8 7.4 8 8.8 0 12.8-8.8 12.2-21.1Z"/><path d="M7 26c3-7 7.3-11.1 14.4-15.5"/></svg></span>
+        <span>agrox<span class="brand-dot">.</span><small>AI</small></span>
+      </a>
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <a href="#how-it-works">How it works</a>
+        <a href="#supported-crops">Supported crops</a>
+        <a href="#about">About</a>
+      </nav>
+      <a class="nav-cta" href="#analyze">Analyze a leaf <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> SMARTER PLANT CARE STARTS HERE</span>
+          <h1 id="hero-title">Healthy plants.<br><em>Happy harvests.</em></h1>
+          <p class="hero-description">Spot possible leaf diseases in seconds. Just upload a clear photo and get an AI-powered insight you can use to take the next step.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#analyze">Check your plant <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="#how-it-works">See how it works <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="hero-trust"><span class="trust-icon" aria-hidden="true">✳</span><span>Simple, private, and made for growers</span></div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="visual-grain"></div>
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+          <div class="sun-disc"></div>
+          <svg class="hero-leaf" viewBox="0 0 470 520" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M217 490C179 404 160 327 170 242" stroke="#1E402C" stroke-width="18" stroke-linecap="round"/>
+            <path d="M172 363C84 354 46 296 44 218C111 221 163 255 189 314" fill="#3E7048" stroke="#285939" stroke-width="5"/>
+            <path d="M164 322C131 287 102 265 61 244" stroke="#A7C998" stroke-width="4" stroke-linecap="round"/>
+            <path d="M180 321C278 331 368 285 398 208C316 177 229 208 178 266C155 292 156 310 180 321Z" fill="#579860" stroke="#285939" stroke-width="6"/>
+            <path d="M183 310C241 269 303 249 363 231" stroke="#B7D9A7" stroke-width="5" stroke-linecap="round"/>
+            <path d="M253 274L263 226M306 250L317 211M248 273L278 299M301 251L334 268" stroke="#B7D9A7" stroke-width="3" stroke-linecap="round"/>
+            <path d="M176 251C98 188 112 100 168 37C240 77 267 158 225 222C210 244 192 253 176 251Z" fill="#7DB878" stroke="#285939" stroke-width="6"/>
+            <path d="M183 233C174 171 171 118 171 64" stroke="#C8E2AA" stroke-width="5" stroke-linecap="round"/>
+            <path d="M177 178L138 148M179 158L214 132M178 207L145 189M180 199L224 171" stroke="#C8E2AA" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <div class="visual-label"><span class="label-symbol">✦</span><span><strong>Know your leaves</strong><small>Grow with confidence</small></span></div>
+          <div class="visual-spark spark-one">✳</div><div class="visual-spark spark-two">✦</div>
+        </div>
+      </section>
+
+      <section class="analyzer section-wrap" id="analyze" aria-labelledby="analyze-title">
+        <div class="section-heading analyzer-heading">
+          <div><span class="section-kicker">PLANT HEALTH SCAN</span><h2 id="analyze-title">Let's take a closer look.</h2><p>Upload a leaf photo to see what your plant might be telling you.</p></div>
+          <span class="heading-badge"><span>01</span> / GET STARTED</span>
+        </div>
+        <div class="analyzer-grid">
+          <form id="upload-form" class="upload-card" novalidate>
+            <input id="image-input" name="image" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="upload-hint" hidden>
+            <div id="drop-zone" class="drop-zone" role="button" tabindex="0" aria-label="Choose or drop a leaf photo">
+              <div id="upload-empty" class="upload-empty">
+                <div class="upload-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><rect x="6" y="10" width="36" height="30" rx="8" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="20" r="3" stroke="currentColor" stroke-width="2"/><path d="m9 34 10-10 7 7 5-5 8 8M24 4v12m-5-5 5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <strong>Drop your leaf photo here</strong>
+                <span>or <span class="browse-link">browse your files</span></span>
+              </div>
+              <div id="upload-preview" class="upload-preview" hidden><img id="preview-image" alt="Selected leaf photo"><span class="preview-change">Click or drop to change photo</span></div>
+            </div>
+            <div class="upload-footer"><p id="upload-hint">JPG, PNG or WebP · Maximum 8 MB</p><span class="upload-status" id="file-name">No photo selected</span></div>
+            <button class="button button-primary analyze-button" id="analyze-button" type="submit" disabled>Analyze leaf <span aria-hidden="true">↗</span></button>
+            <p class="form-message" id="form-message" role="alert" hidden></p>
+          </form>
+
+          <aside class="result-card" id="result-card" aria-live="polite" aria-labelledby="result-title">
+            <div class="result-topline"><span class="result-tag"><span class="result-dot"></span> YOUR ANALYSIS</span><span class="result-index">AGROX / 001</span></div>
+            <div id="result-placeholder" class="result-placeholder">
+              <div class="result-illustration" aria-hidden="true"><svg viewBox="0 0 110 110" fill="none"><circle cx="55" cy="55" r="47" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 7"/><path d="M59 78C44 58 47 41 63 27c9 17 10 33-4 51ZM59 78c-1-13-1-25 5-40" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 72c-13 0-22-9-24-22 13 2 21 8 24 22Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg></div>
+              <h3 id="result-title">Your insight will appear here</h3><p>Every leaf has a story. Upload a photo to discover yours.</p>
+            </div>
+            <div id="result-content" class="result-content" hidden>
+              <span id="result-state" class="state-pill"></span>
+              <p class="result-caption">MOST LIKELY MATCH</p>
+              <h3 id="result-condition"></h3>
+              <p class="result-crop" id="result-crop"></p>
+              <div class="confidence-row"><span>Model confidence</span><strong id="result-confidence"></strong></div>
+              <div class="confidence-track"><span id="confidence-fill"></span></div>
+              <div class="alternatives"><h4>Other possible matches</h4><div id="alternative-list"></div></div>
+              <p class="result-disclaimer">AI predictions can be wrong, especially with blurry photos. For treatment decisions, confirm with a local plant expert.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="how-section section-wrap" id="how-it-works" aria-labelledby="how-title">
+        <div class="section-heading"><div><span class="section-kicker">A BETTER WAY TO CHECK</span><h2 id="how-title">Three steps to clarity.</h2><p>From leaf photo to useful insight, without the guesswork.</p></div></div>
+        <div class="steps-grid">
+          <article class="step-card"><span class="step-number">01</span><span class="step-icon" aria-hidden="true">▧</span><h3>Snap a clear photo</h3><p>Use good light and keep one affected leaf in focus for the best result.</p></article>
+          <article class="step-card"><span class="step-number">02</span><span class="step-icon" aria-hidden="true">✳</span><h3>Let AI take a look</h3><p>Our model compares your image with 27 plant health categories.</p></article>
+          <article class="step-card"><span class="step-number">03</span><span class="step-icon" aria-hidden="true">↗</span><h3>Know what to check</h3><p>See the most likely match and consider expert advice before treating.</p></article>
+        </div>
+      </section>
+
+      <section class="crops-section section-wrap" id="supported-crops" aria-labelledby="crops-title">
+        <div class="crops-copy"><span class="section-kicker">GROWING TOGETHER</span><h2 id="crops-title">Made for the plants you grow.</h2><p>Our current model recognizes leaf conditions across six common crops. More support can be added as the model grows.</p><a class="text-link" href="#analyze">Try a scan <span aria-hidden="true">→</span></a></div>
+        <div class="crop-list" aria-label="Supported crops"><span>🍎 Apple</span><span>🌽 Corn</span><span>🍇 Grape</span><span>🫑 Bell pepper</span><span>🥔 Potato</span><span>🍅 Tomato</span></div>
+      </section>
+
+      <section class="closing-section section-wrap" id="about"><span class="section-kicker">GROW WITH CONFIDENCE</span><h2>A little insight can go a long way.</h2><p>Agrox AI is an early detection aid, not a replacement for an agronomist or laboratory diagnosis.</p><a class="button button-light" href="#analyze">Analyze a leaf <span aria-hidden="true">↗</span></a></section>
+    </main>
+
+    <footer class="site-footer"><a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true">✳</span><span>agrox<span class="brand-dot">.</span><small>AI</small></span></a><p>Helping every grower see a little clearer.</p><span>© 2026 Agrox AI</span></footer>
+  </div>
+</body>
+</html>
