@@ -1,0 +1,18 @@
+{
+    "architecture": "mobilenet_v2",
+    "num_classes": 38,
+    "image_size": 224,
+    "mean": [
+        0.485,
+        0.456,
+        0.406
+    ],
+    "std": [
+        0.229,
+        0.224,
+        0.225
+    ],
+    "resize": "direct_square",
+    "class_names_file": "class_names.json",
+    "weights_file": "plant_disease_model.pth"
+}
