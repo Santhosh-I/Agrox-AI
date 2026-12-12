@@ -69,8 +69,25 @@ form.addEventListener('submit', async event => {
   payload.append('image', selectedFile);
   try {
     const response = await fetch('/predict', { method: 'POST', body: payload });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'Analysis failed. Please try again.');
+    const body = await response.text();
+    let data = null;
+    if (body) {
+      try {
+        data = JSON.parse(body);
+      } catch {
+        // A proxy or crashed server can return HTML or an incomplete response.
+      }
+    }
+    if (!response.ok) {
+      const temporary = [502, 503, 504].includes(response.status);
+      const fallback = temporary
+        ? `Analysis server is temporarily unavailable (HTTP ${response.status}). Please retry in a minute.`
+        : `Analysis failed (HTTP ${response.status}). Please try again.`;
+      throw new Error(data?.error || fallback);
+    }
+    if (!Array.isArray(data?.results) || data.results.length === 0) {
+      throw new Error('The server returned an empty or invalid result. Please try again.');
+    }
     renderResults(data.results);
   } catch (error) {
     showError(error.message || 'Could not connect to the server. Please try again.');

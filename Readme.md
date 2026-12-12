@@ -4,7 +4,7 @@ A responsive Flask app for checking possible plant leaf diseases from a photo. I
 
 ## Features
 
-- Drag-and-drop or browse for a JPG, PNG, or WebP leaf photo (up to 8 MB).
+- Drag-and-drop or browse for a JPG, PNG, or WebP leaf photo (up to 8 MB and 20 megapixels).
 - Preview the photo before scanning.
 - View the most likely condition, model confidence, and two alternative matches.
 - Responsive interface for desktop, tablet, and mobile screens.
@@ -44,6 +44,20 @@ Install the versions in `requirements.txt` in `.venv` and restart the Flask proc
 The app validates the uploaded image, corrects EXIF orientation, converts it to RGB, resizes it directly to **224 × 224**, converts pixels to a `[0, 1]` tensor, and normalizes with the mean `[0.485, 0.456, 0.406]` and standard deviation `[0.229, 0.224, 0.225]` from `model_config.json`. It runs the MobileNetV2 model in inference mode, applies softmax to the 38 logits, and returns the top three scores using the order in `class_names.json`.
 
 The resize and normalization follow the supplied model configuration. Bilinear interpolation is used for resizing; the export does not specify an interpolation method.
+
+Large JPEG photos are decoded at reduced resolution before the final 224 × 224 resize to lower peak memory use. Images above 20 megapixels are rejected with a clear error; resize them before uploading.
+
+## Render deployment troubleshooting
+
+If the browser shows an empty-response or HTTP 502/503/504 message, the upload did not receive a usable prediction. That is different from a disease classification error. Check the HTTP status in the browser Network tab and the service's Render logs at the same time. Look for `WORKER TIMEOUT`, `Out of memory`, or exit code `137` to distinguish a timeout from a memory-related worker crash. An empty response alone does **not** prove which happened.
+
+For a small Render instance, a single worker avoids loading the model multiple times. The included `gunicorn.conf.py` sets one worker and a 120-second request timeout. A suitable start command is:
+
+```text
+gunicorn app:app
+```
+
+If your Render start command explicitly sets `--workers` or `--timeout`, those command-line values take precedence. Render Free services can spin down when idle; allow time for them to wake and retry once. If failures continue, inspect the logs and instance memory usage. See [Render troubleshooting](https://render.com/docs/troubleshooting-deploys) and [Free service behavior](https://render.com/docs/free).
 
 ## API
 
