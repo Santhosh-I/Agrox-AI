@@ -11,6 +11,7 @@ const placeholder = document.querySelector('#result-placeholder');
 const result = document.querySelector('#result-content');
 let selectedFile = null;
 let previewUrl = null;
+const MAX_UPLOAD_SIDE = 1024;
 
 function showError(text) {
   message.textContent = text;
@@ -59,15 +60,58 @@ input.addEventListener('change', () => setFile(input.files[0]));
 }));
 zone.addEventListener('drop', event => setFile(event.dataTransfer.files[0]));
 
+async function prepareImageForUpload(file) {
+  let image;
+  let imageUrl;
+  try {
+    if (typeof createImageBitmap === 'function') {
+      try {
+        image = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      } catch {
+        // Fall back to a normal image element on browsers without this option.
+      }
+    }
+    if (!image) {
+      imageUrl = URL.createObjectURL(file);
+      image = new Image();
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = reject;
+        image.src = imageUrl;
+      });
+    }
+
+    const width = image.width || image.naturalWidth;
+    const height = image.height || image.naturalHeight;
+    const scale = Math.min(1, MAX_UPLOAD_SIDE / Math.max(width, height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Could not prepare this photo. Please try another image.');
+    context.fillStyle = '#f5f7f0';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+    if (!blob) throw new Error('Could not prepare this photo. Please try another image.');
+    return blob;
+  } finally {
+    image?.close?.();
+    if (imageUrl) URL.revokeObjectURL(imageUrl);
+  }
+}
+
 form.addEventListener('submit', async event => {
   event.preventDefault();
   if (!selectedFile) return showError('Choose a leaf photo to analyze.');
   message.hidden = true;
   button.disabled = true;
-  button.firstChild.textContent = 'Analyzing... ';
+  button.firstChild.textContent = 'Preparing photo... ';
   const payload = new FormData();
-  payload.append('image', selectedFile);
   try {
+    const upload = await prepareImageForUpload(selectedFile);
+    payload.append('image', upload, 'leaf-upload.jpg');
+    button.firstChild.textContent = 'Analyzing... ';
     const response = await fetch('/predict', { method: 'POST', body: payload });
     const body = await response.text();
     let data = null;
